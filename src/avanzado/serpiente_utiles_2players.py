@@ -14,8 +14,13 @@ def comprueba_choque(serpiente: list[tuple[int, int]], paredes: list[list[tuple[
     Devuelve:
     True si la serpiente se ha chocado consigo misma, con las paredes o con la otra serpiente, False en caso contrario.
     '''    
-    # TODO: Copia tu solución anterior y añádele la comprobación de choque con la otra serpiente
+    for p in paredes:
+        if serpiente[0] in p:
+            return True
+    if serpiente[0] in serpiente[1:] or serpiente[0] in otra_serpiente:
+        return True
     return False
+
 
 def ha_comido_serpiente(serpiente: list[tuple[int, int]], posicion_comida: tuple[int, int]) -> bool:
     '''
@@ -28,7 +33,8 @@ def ha_comido_serpiente(serpiente: list[tuple[int, int]], posicion_comida: tuple
     Devuelve:
     True si la cabeza de la serpiente está en la misma posición que la comida, False en caso contrario.
     '''
-    # TODO: Copia tu solución anterior
+    return serpiente[0] == posicion_comida
+
 
 def crece_serpiente(serpiente: list[tuple[int, int]]) -> None:
     '''
@@ -37,9 +43,11 @@ def crece_serpiente(serpiente: list[tuple[int, int]]) -> None:
     Parámetros:
     serpiente: Lista de tuplas representando las posiciones (columna, fila) de la serpiente.
     '''
-    # TODO: Copia tu solución anterior
+    serpiente.append(serpiente[-1])
 
-def genera_comida_aleatoria(serpiente_jugador: list[tuple[int, int]], serpiente_ia: list[tuple[int, int]], paredes: list[list[tuple[int, int]]], filas: int, columnas: int) -> tuple[int, int]:
+
+def genera_comida_aleatoria(serpiente_jugador: list[tuple[int, int]], serpiente_ia: list[tuple[int, int]], 
+    paredes: list[list[tuple[int, int]]], filas: int, columnas: int) -> tuple[int, int]:
     '''
     Genera una posición aleatoria para la comida que no esté en la misma posición que las serpientes o las paredes.
 
@@ -53,8 +61,12 @@ def genera_comida_aleatoria(serpiente_jugador: list[tuple[int, int]], serpiente_
     Devuelve:
     Posición aleatoria para la comida (columna, fila).
     '''
-    # TODO: Copia tu solución anterior y añádele la comprobación de que la comida no se genere sobre la serpiente_ia
-    return (0, 0)
+    comida = (random.randint(0, columnas-1), random.randint(0, filas-1))
+    for p in paredes:
+        while comida in p or comida in serpiente_jugador or comida in serpiente_ia:
+            comida = (random.randint(0, columnas-1), random.randint(0, filas-1))
+    return comida
+
 
 def mueve_serpiente(serpiente: list[tuple[int, int]], direccion: str, filas: int, columnas: int) -> None:
     '''
@@ -68,8 +80,26 @@ def mueve_serpiente(serpiente: list[tuple[int, int]], direccion: str, filas: int
     filas: Número de filas en el tablero de juego.
     columnas: Número de columnas en el tablero de juego.
     '''
-    # TODO: Copia tu solución anterior
-    pass
+    if direccion not in "LeftRightDownUp":
+        return None
+    
+    if direccion == "Left":
+        nueva_cabeza = (((serpiente[0][0]-1)%columnas, serpiente[0][1]))
+        serpiente.insert(0, nueva_cabeza)
+        serpiente.pop()
+    elif direccion == "Right":
+        nueva_cabeza = (((serpiente[0][0]+1)%columnas, serpiente[0][1]))
+        serpiente.insert(0, nueva_cabeza)
+        serpiente.pop()
+    elif direccion == "Down":
+        nueva_cabeza = ((serpiente[0][0], (serpiente[0][1]+1) % filas))
+        serpiente.insert(0, nueva_cabeza)
+        serpiente.pop()
+    elif direccion == "Up":
+        nueva_cabeza = (serpiente[0][0], (serpiente[0][1]-1) % filas)
+        serpiente.insert(0, nueva_cabeza)
+        serpiente.pop()
+
 
 def decide_movimiento_ia(serpiente_rival: list[tuple[int, int]], serpiente_jugador: list[tuple[int, int]],
     paredes: list[list[tuple[int, int]]], posicion_comida: tuple[int, int],
@@ -92,17 +122,28 @@ def decide_movimiento_ia(serpiente_rival: list[tuple[int, int]], serpiente_jugad
     opciones = []
     for d in ("Up", "Down", "Left", "Right"):
         # TODO: Haz una copia de la serpiente rival y muévela en la dirección d
-        
+        copia_rival = serpiente_rival.copy()
+        mueve_serpiente(copia_rival, d, filas, columnas)
 
         # TODO: Si la copia no se ha chocado
-        if ():    
+        if not comprueba_choque(copia_rival, paredes, serpiente_jugador):
             # TODO: Calcula la distancia de la cabeza a la comida
             # Usa la distancia Manhattan: valor absoluto de la diferencia en x + valor absoluto de la diferencia de y
-            pass
-            # TODO: Añade a la lista opciones una tuplºa con la distancia y la dirección
-        
+            distancia = abs(copia_rival[0][0]-posicion_comida[0]) + abs(copia_rival[0][1]-posicion_comida[1])
+            # TODO: Añade a la lista opciones una tupla con la distancia y la dirección
+            opciones.append((distancia, d))
+
     # TODO: Si no hay opciones válidas, devolvemos "Up" por defecto
+    if opciones == []:
+        return "Up"
     
     # TODO: Devolvemos la dirección que minimiza la distancia a la comida
-    return "Up" 
+    distancias = []
+    for op in opciones:
+        distancias.append(op[0])
+    distancia_min = min(distancias)
 
+    for op in opciones:
+        if op[0] == distancia_min:
+            return op[1]
+    
